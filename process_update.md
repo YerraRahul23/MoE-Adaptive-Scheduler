@@ -3,7 +3,7 @@
 **Project:** Quantum-Inspired Adaptive Scheduling Framework for Efficient Mixture-of-Experts Large Language Model Serving
 **Repository:** `MoE-Adaptive-Scheduler` (`https://github.com/YerraRahul23/MoE-Adaptive-Scheduler`)
 **Purpose:** Detailed, auditable record of repository contributions
-**Last documentation update:** 2026-12-07 11:13 IST (UTC+05:30)
+**Last documentation update:** 2026-12-08 10:30 IST (UTC+05:30)
 
 > Attribution note: Git commits are attributed to a Git identity and, where available, a GitHub account. This metadata does not independently prove which individual person performed the work. Contribution records below describe repository history, not personal authorship claims.
 
@@ -176,36 +176,54 @@ Verification sources: Git author/committer metadata; GitHub API commit author/co
 
 ### Contribution: Project documentation baseline
 
-- **Contributor:** Not recorded (local documentation task)
-- **GitHub ID:** N/A (uncommitted)
-- **Git author:** N/A (uncommitted)
-- **Branch name:** `main` (working tree)
-- **Commit ID:** N/A (uncommitted)
-- **Commit date and time:** 2026-12-07 11:13 IST (UTC+05:30)
-- **Commit message:** N/A (uncommitted)
+- **Contributor:** Yerra Rahul (Git identity)
+- **GitHub ID:** `YerraRahul23`
+- **Git author:** `Yerra Rahul <yerrarahul23@gmail.com>`
+- **Branch name:** `main`
+- **Commit ID:** `ccf1ef486905dead3e8fe25b5530041864037b9f`
+- **Commit date and time:** 2026-12-07 11:27:35 IST (05:57:35 UTC). Files were authored shortly before, around 11:13 IST.
+- **Commit message:** `Contribution Summary`
 - **AI model used:** `deepseek-v4.1-flash-free`
-- **Model verification source:** **Verified** via the active OpenCode session database, session `ses_db115f2caffeEdCzDhgHnFtJur`, directory `/Users/rahul/Projects/MoE Adaptive Scheduler`, model recorded as `deepseek-v4.1-flash-free` (provider `opencode`).
-- **Task completed:** Created `PROJECT_UPDATE.md` and `process_update.md` after a repository, Git-history, GitHub-metadata, and local-agent-log audit.
+- **Model verification source:** **Verified** via the OpenCode session database, session `ses_db115f2caffeEdCzDhgHnFtJur`, directory `/Users/rahul/Projects/MoE Adaptive Scheduler`, model recorded as `deepseek-v4.1-flash-free` (provider `opencode`). Session evidence shows the model active in the matching project directory; it is not cryptographically tied to the commit.
+- **Task completed:** Created and committed `PROJECT_UPDATE.md` and `process_update.md` after a repository, Git-history, GitHub-metadata, and local-agent-log audit.
 - **Files added:** `PROJECT_UPDATE.md`, `process_update.md`
 - **Files modified:** None
 - **Files deleted:** None
 - **Implementation details:** Documentation-only. No application source, configuration, dependencies, datasets, or existing functionality were changed.
-- **Testing and verification:** Cross-checked against local Git history, GitHub API commit metadata, and OpenCode session records. No automated tests were run; none exist in the repository.
-- **Contribution status:** In Progress (uncommitted)
+- **Testing and verification:** Cross-checked against local Git history, GitHub API commit metadata, and OpenCode session records. No automated tests existed at the time; none were run.
+- **Contribution status:** Completed (committed as `ccf1ef4`)
+
+### Contribution: Baseline schedulers and simulation integration (Stage 2)
+
+- **Contributor:** Yerra Rahul (Git identity)
+- **GitHub ID:** `YerraRahul23`
+- **Git author:** `Yerra Rahul <yerrarahul23@gmail.com>`
+- **Branch name:** `feature/stage-2-baseline-schedulers` (merged into `main`)
+- **Commit ID:** `1e718c760ecf1f7dc0aa4b25a9b3647f1b650ae9` (merge: `55a86126cfc8af2b4481473d0d3fd437be4db6c1`)
+- **Commit date and time:** 2026-12-08 10:20:45 IST (04:50:45 UTC); merge 2026-12-08 10:24:26 IST (04:54:26 UTC)
+- **Commit message:** `feat(scheduler): implement baseline scheduling and simulation integration`
+- **AI model used:** `deepseek-v4.1-flash-free`
+- **Model verification source:** **Verified** via the active OpenCode session for this task; the environment was `deepseek-v4.1-flash-free` (provider `opencode`). The session identifier was not captured in this update, and the evidence is not cryptographically tied to the commit.
+- **Task completed:** Implemented the scheduler layer and integrated it with the simulation, with an automated test suite.
+- **Files added:** `tests/test_schedulers.py` (230 lines), `tests/test_integration.py` (243 lines)
+- **Files modified:** `schedulers/base_scheduler.py` (138 lines), `schedulers/round_robin.py` (65 lines), `schedulers/least_loaded.py` (44 lines), `schedulers/heuristic.py` (45 lines), `simulation/environment.py` (537 lines; +89/-31)
+- **Files deleted:** None
+- **Implementation details:** Added an abstract `BaseScheduler` (eligibility rules, shared dispatch loop, environment validation, contract guard), three deterministic policies (Round Robin cursor, Least Loaded by queue length, Heuristic by `GPU.load_score()`), and an optional environment-level default scheduler plus a pre-schedule metric refresh so Heuristic observes post-completion load. `schedulers/__init__.py` was intentionally left unchanged; imports are explicit.
+- **Testing and verification:** 29 `unittest` tests pass (`python -m unittest discover -s tests -t .`); all nine scheduler × workload (light/medium/heavy) smoke combinations reach `"completed"`. Light runs used `time_step=0.01`; medium/heavy used `time_step=0.05` to keep step counts tractable (time quantization only, not claimed equal to default-resolution runs).
+- **Contribution status:** Completed (merged into `main` via PR #1)
 
 ---
 
 ## 3. Contribution Summary
 
 | Contributor | GitHub ID | Number of Commits | Main Contributions | Latest Commit |
-|---|---|---:|---|---|
-| Yerra Rahul | `YerraRahul23` | 7 | Initial scaffold; GPU model and cache cleanup; configuration; workload generator; simulation environment; two README title changes | `ccedfa1` |
+|---|---|---|---|---|
+| Yerra Rahul | `YerraRahul23` | 10 | Initial scaffold; GPU model and cache cleanup; configuration; workload generator; simulation environment; two README title changes; documentation baseline; Stage 2 baseline schedulers and integration; Stage 2 merge | `55a8612` |
 | Lalith Kumar | `lalithkumar1211` | 1 | `InferenceRequest` dataclass and validation | `198f5e0` |
-| Documentation (uncommitted) | N/A | 0 | `PROJECT_UPDATE.md` and `process_update.md` baseline | N/A |
 
-Total verified commits on `origin/main`: 8. Uncommitted documentation changes: 2 files.
+Total commits on `origin/main`: 11 (10 by Yerra Rahul including one merge commit `55a8612`, 1 by Lalith Kumar). `git shortlog -sne --all` reports Yerra Rahul 10 and Lalith Kumar 1, counting the feature-branch commit `1e718c7` once.
 
-Commit counts were verified with `git shortlog -sne --all` and the GitHub commits API.
+This documentation update modifies `PROJECT_UPDATE.md` and `process_update.md` in the working tree; it is not committed by this task.
 
 ---
 
@@ -213,13 +231,15 @@ Commit counts were verified with `git shortlog -sne --all` and the GitHub commit
 
 | Branch | Purpose (if known) | Contributors (Git identities) | Relevant Commits | Merge Status |
 |---|---|---|---|---|
-| `main` | Default development branch | Yerra Rahul; Lalith Kumar | `8e00e06`, `198f5e0`, `87777c2`, `2265272`, `828ab09`, `62b5ba7`, `e23683f`, `ccedfa1` | No merge commits; `main` matched `origin/main` at audit time (0 ahead, 0 behind) |
+| `main` | Default development branch | Yerra Rahul; Lalith Kumar | `8e00e06`, `198f5e0`, `87777c2`, `2265272`, `828ab09`, `62b5ba7`, `e23683f`, `ccedfa1`, `ccf1ef4`, `55a8612` | Contains the Stage 2 merge (`55a8612`); local `main` fast-forwarded to `origin/main` (0 ahead, 0 behind) |
+| `feature/stage-2-baseline-schedulers` | Stage 2 baseline schedulers and integration | Yerra Rahul | `1e718c7` | Merged into `main` via pull request #1 (`55a8612`) |
 
 Additional tracking notes:
 
-- Only `main` exists locally and on `origin`; no other branches were found.
+- `main` and `feature/stage-2-baseline-schedulers` exist locally and on `origin`; the feature branch is retained after merge.
+- The Stage 2 merge `55a8612` has parents `ccf1ef4` (main) and `1e718c7` (feature).
 - No tags were found.
-- No open pull requests were verified through a GitHub API query; none are recorded here.
+- Pull request #1 (Stage 2 feature branch) is recorded as merged via the `55a8612` merge commit; no other open pull requests were verified.
 - Reflog shows `198f5e0` entered the local branch via `pull --tags origin main: Fast-forward` on 2026-08-22 11:20:12 IST, after being committed under the `Lalith Kumar` Git identity.
 - Remote: `https://github.com/YerraRahul23/MoE-Adaptive-Scheduler.git`.
 
@@ -243,7 +263,9 @@ Legend:
 | `62b5ba7` | Simulation environment | Unknown / Not recorded | Unknown / Not recorded | No matching coding session or declaration |
 | `e23683f` | README title capitalization | Unknown / Not recorded | Unknown / Not recorded | No matching coding session or declaration |
 | `ccedfa1` | README capitalization correction | Unknown / Not recorded | Unknown / Not recorded | No matching coding session or declaration |
-| N/A (uncommitted) | Documentation baseline | `deepseek-v4.1-flash-free` | Verified | Active OpenCode session `ses_db115f2caffeEdCzDhgHnFtJur`, matching directory, model recorded in session metadata |
+| `ccf1ef4` | Documentation baseline | `deepseek-v4.1-flash-free` | Verified | OpenCode session `ses_db115f2caffeEdCzDhgHnFtJur`, matching directory, model recorded in session metadata |
+| `1e718c7` | Stage 2 baseline schedulers + integration | `deepseek-v4.1-flash-free` | Verified | Active OpenCode session for this task (model `deepseek-v4.1-flash-free`); session ID not captured, not cryptographically tied to the commit |
+| `55a8612` | Stage 2 merge (PR #1) | Unknown / Not recorded | Unknown / Not recorded | Git merge operation by the repository owner; no coding-agent session associated |
 
 No `Declared` attributions are currently recorded. Model names were not inferred from coding style, commit messages, code quality, or tool installation timing. Session-log attribution shows which model was active in a matching project directory and time window; it does not cryptographically prove which commit was generated.
 
@@ -253,17 +275,18 @@ No `Declared` attributions are currently recorded. Model names were not inferred
 
 ### Commit existence and presence in current code
 
-- All eight commits exist on `origin/main`.
-- Local `HEAD` was `ccedfa18b9375cccd09022879e2eada668330a34` and matched `origin/main` at audit time.
-- The working tree was clean before documentation creation (`git status` showed no changes).
+- All eleven commits on `origin/main` were verified, including the Stage 2 feature commit `1e718c7` and the merge `55a8612`.
+- Local `main` was fast-forwarded from `ccf1ef4` to `origin/main` at `55a86126cfc8af2b4481473d0d3fd437be4db6c1`.
+- The working tree was clean at `55a8612` before this documentation update; after the update, `PROJECT_UPDATE.md` and `process_update.md` are modified but uncommitted.
 - The changes from all commits are present in the current working tree.
-- The latest commit message (`ccedfa1`) is only `"..."`; its actual diff (README title `MOE-` to `MoE-`) was inspected and is documented above.
+- The commit message for `ccedfa1` is only `"..."`; its actual diff (README title `MOE-` to `MoE-`) was inspected and is documented above.
 
 ### Testing
 
-- No automated tests exist; `tests/` contains only `__init__.py`.
-- No test suite, linter, or CI configuration was found.
-- No tests were run during this documentation audit.
+- 29 `unittest` tests exist under `tests/` (`test_schedulers.py`, `test_integration.py`).
+- Last run: `python -m unittest discover -s tests -t .` → `Ran 29 tests ... OK` (approximately 1.2 s).
+- Nine scheduler × workload smoke combinations reach `"completed"` (light `time_step=0.01`; medium/heavy `time_step=0.05`).
+- No CI or lint configuration is present.
 
 ### Independent verification methods
 
@@ -274,11 +297,11 @@ No `Declared` attributions are currently recorded. Model names were not inferred
 
 ### Missing or conflicting information
 
-- AI-model attribution is unavailable for five commits (`2265272`, `828ab09`, `62b5ba7`, `e23683f`, `ccedfa1`).
+- AI-model attribution is unavailable for six commits (`2265272`, `828ab09`, `62b5ba7`, `e23683f`, `ccedfa1`, `55a8612`). The Stage 2 feature commit `1e718c7` is attributed from the active session but is not cryptographically tied to the commit.
 - Git identity attribution does not prove which individual person performed each change.
-- `README.md` still states that the project is scaffolding-only, which conflicts with the implemented configuration, workload, and simulation modules.
+- `README.md` still states that the project is scaffolding-only, which conflicts with the implemented configuration, workload, simulation, scheduler, and test modules.
 - Commit `198f5e0` included generated `__pycache__` files; they were removed in `87777c2`. This is a historical repository artifact, not a current issue.
-- No contributor declarations of AI model usage were found; only session-log evidence is available for the three verified commits.
+- No contributor declarations of AI model usage were found; only session-log evidence is available for the verified commits.
 
 ### Contribution status definitions
 
