@@ -67,6 +67,7 @@ class SimulationEnvironment:
         token_generation_rate: float = 100.0,
         max_active_per_gpu: int = 1,
         max_kv_cache_tokens: int = 8192,
+        scheduler: Optional[Any] = None,
     ) -> None:
         """Initialize the simulation environment.
 
@@ -81,6 +82,10 @@ class SimulationEnvironment:
                 Must be a positive integer.
             max_kv_cache_tokens: Simulated KV cache token capacity per GPU for usage metrics.
                 Must be a positive integer.
+            scheduler: Optional default scheduler used when ``step``/``run`` are called
+                without an explicit scheduler. May be a callable ``f(env)`` or an object
+                exposing ``schedule(env)``. If ``None``, no scheduling occurs unless one
+                is passed per call (unscheduled arrivals cause a stalled run).
 
         Raises:
             ValueError: If configuration or parameters violate constraints.
@@ -133,6 +138,7 @@ class SimulationEnvironment:
         self.token_generation_rate: float = float(token_generation_rate)
         self.max_active_per_gpu: int = max_active_per_gpu
         self.max_kv_cache_tokens: int = max_kv_cache_tokens
+        self.scheduler: Optional[Any] = self._validated_scheduler(scheduler)
 
         # Simulated GPU cluster
         self.gpus: Dict[int, GPU] = {
@@ -155,6 +161,43 @@ class SimulationEnvironment:
 
         if requests is not None:
             self.add_requests(requests)
+
+    @staticmethod
+    def _validated_scheduler(scheduler: Optional[Any]) -> Optional[Any]:
+        """Validate and return a scheduler, allowing ``None``.
+
+        Args:
+            scheduler: A callable ``f(env)``, an object exposing ``schedule(env)``,
+                or ``None``.
+
+        Returns:
+            The validated scheduler (or ``None``).
+
+        Raises:
+            ValueError: If ``scheduler`` is not ``None`` and is neither callable
+                nor an object with a ``schedule`` method.
+        """
+        if scheduler is None:
+            return None
+        if callable(scheduler):
+            return scheduler
+        if hasattr(scheduler, "schedule") and callable(scheduler.schedule):
+            return scheduler
+        raise ValueError(
+            "scheduler must be None, callable, or expose a schedule(env) method, "
+            f"got {type(scheduler).__name__}"
+        )
+
+    def _invoke_scheduler(self, scheduler: Any) -> None:
+        """Invoke a validated scheduler against this environment.
+
+        Args:
+            scheduler: A callable ``f(env)`` or an object exposing ``schedule(env)``.
+        """
+        if callable(scheduler):
+            scheduler(self)
+        else:
+            scheduler.schedule(self)
 
     @property
     def total_requests(self) -> int:
@@ -334,18 +377,23 @@ class SimulationEnvironment:
         Execution Order:
             1. Ingest newly arrived requests (``arrival_time <= current_time``).
             2. Complete active requests whose ``completion_time <= current_time``.
-            3. Invoke scheduler (if provided) to dispatch unscheduled arrived requests.
-               If no scheduler is provided, arrived requests remain unscheduled.
-            4. Dispatch queued requests to idle active GPU slots.
-            5. Re-check for immediate completions (e.g. zero duration).
-            6. Update simulated GPU metrics.
-            7. Advance ``current_time`` by ``time_delta``.
+            3. Refresh simulated GPU metrics so scheduling decisions observe the
+               post-completion cluster state (rather than the prior step's values).
+            4. Invoke the scheduler to dispatch unscheduled arrived requests. The
+               explicit ``scheduler`` argument takes precedence; otherwise the
+               environment's default scheduler is used. If neither is available,
+               arrived requests remain unscheduled.
+            5. Dispatch queued requests to idle active GPU slots.
+            6. Re-check for immediate completions (e.g. zero duration).
+            7. Update simulated GPU metrics.
+            8. Advance ``current_time`` by ``time_delta``.
 
         Args:
             time_delta: Simulated time step to advance in seconds. If ``None``,
                 defaults to ``config.simulation.time_step``.
             scheduler: Optional scheduler callable or object with a ``schedule(env)``
-                method.
+                method. When ``None``, the environment's default scheduler is used
+                if one was configured.
 
         Raises:
             ValueError: If ``time_delta`` is not a positive finite number.
@@ -366,25 +414,25 @@ class SimulationEnvironment:
         # 2. Complete previously active requests
         self._complete_active_executions()
 
-        # 3. Invoke scheduler if provided
-        if scheduler is not None:
-            if callable(scheduler):
-                scheduler(self)
-            elif hasattr(scheduler, "schedule") and callable(scheduler.schedule):
-                scheduler.schedule(self)
-            else:
-                raise ValueError("scheduler must be callable or expose a schedule(env) method")
-
-        # 4. Dispatch queued requests to active slots
-        self._activate_queued_requests()
-
-        # 5. Check if any newly started requests complete within the same instant
-        self._complete_active_executions()
-
-        # 6. Update GPU metrics
+        # 3. Refresh GPU indicators so scheduling decisions see current state
         self._update_gpu_metrics()
 
-        # 7. Advance time
+        # 4. Invoke scheduler (explicit argument overrides the default scheduler)
+        effective_scheduler = scheduler if scheduler is not None else self.scheduler
+        if effective_scheduler is not None:
+            effective_scheduler = self._validated_scheduler(effective_scheduler)
+            self._invoke_scheduler(effective_scheduler)
+
+        # 5. Dispatch queued requests to active slots
+        self._activate_queued_requests()
+
+        # 6. Check if any newly started requests complete within the same instant
+        self._complete_active_executions()
+
+        # 7. Update GPU metrics
+        self._update_gpu_metrics()
+
+        # 8. Advance time
         self.current_time += dt
         self.step_count += 1
 
@@ -407,7 +455,8 @@ class SimulationEnvironment:
 
         Args:
             scheduler: Optional scheduler callable or object with a ``schedule(env)``
-                method.
+                method. When ``None``, the environment's configured default scheduler
+                (if any) is used.
             max_steps: Maximum step iterations before halting. Must be a positive integer.
 
         Returns:
