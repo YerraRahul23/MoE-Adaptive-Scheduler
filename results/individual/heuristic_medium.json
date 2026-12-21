@@ -1,0 +1,188 @@
+{
+  "experiments": [
+    {
+      "average_gpu_utilization": null,
+      "average_kv_cache_utilization": null,
+      "average_queue_length": null,
+      "completed_requests": 500,
+      "final_snapshot": {
+        "active_count": 0,
+        "arrived_count": 0,
+        "gpus": [
+          {
+            "active_requests": 0,
+            "expert_workload": 0.0,
+            "gpu_id": 0,
+            "kv_cache_usage": 0.0,
+            "load_score": 0.0,
+            "queue_length": 0,
+            "utilization": 0.0
+          },
+          {
+            "active_requests": 0,
+            "expert_workload": 0.0,
+            "gpu_id": 1,
+            "kv_cache_usage": 0.0,
+            "load_score": 0.0,
+            "queue_length": 0,
+            "utilization": 0.0
+          },
+          {
+            "active_requests": 0,
+            "expert_workload": 0.0,
+            "gpu_id": 2,
+            "kv_cache_usage": 0.0,
+            "load_score": 0.0,
+            "queue_length": 0,
+            "utilization": 0.0
+          },
+          {
+            "active_requests": 0,
+            "expert_workload": 0.0,
+            "gpu_id": 3,
+            "kv_cache_usage": 0.0,
+            "load_score": 0.0,
+            "queue_length": 0,
+            "utilization": 0.0
+          }
+        ],
+        "is_finished": true,
+        "note": "Instantaneous GPU state at simulation halt. This is not a time-weighted average and is normally idle/zero after all requests complete.",
+        "pending_count": 0,
+        "queued_count": 0
+      },
+      "incomplete_requests": 0,
+      "last_completion_time": 217.4150000000147,
+      "latency": {
+        "e2e": {
+          "count": 500,
+          "max": 202.58606094372627,
+          "mean": 101.01484485383541,
+          "median": 102.23343508774269,
+          "min": 0.612053974980908
+        },
+        "estimated_decode_time_per_output_token": {
+          "count": 500,
+          "formula": "(completion_time - first_token_time) / output_length",
+          "is_estimate": true,
+          "max": 0.010000000000000378,
+          "mean": 0.01,
+          "median": 0.01,
+          "min": 0.00999999999999965,
+          "note": "Simulator-implied decode-phase estimate only. The simulator does not record individual token timestamps."
+        },
+        "prefill": {
+          "count": 500,
+          "max": 0.5100000000000051,
+          "mean": 0.2858859999999994,
+          "median": 0.30049999999999955,
+          "min": 0.031999999999996476
+        },
+        "queue_wait": {
+          "count": 500,
+          "max": 200.37106094372626,
+          "mean": 99.3334788538354,
+          "median": 100.62672801024851,
+          "min": 0.0
+        },
+        "ttft": {
+          "count": 500,
+          "max": 200.56606094372626,
+          "mean": 99.6193648538354,
+          "median": 100.97822801024853,
+          "min": 0.06205397498090798
+        }
+      },
+      "scheduler": "heuristic",
+      "simulation_steps": 4350,
+      "simulation_time": 217.5000000000152,
+      "stop_reason": "completed",
+      "throughput": {
+        "completed_output_tokens": 69774,
+        "completed_prompt_tokens": 142943,
+        "completed_requests_per_second": 2.2988505747124828,
+        "interval_end": 217.5000000000152,
+        "interval_seconds": 217.5000000000152,
+        "interval_start": 0.0,
+        "note": "Rates use completed requests only and simulated elapsed time [0.0, simulation_time].",
+        "output_tokens_per_second": 320.79999999997756,
+        "prompt_tokens_per_second": 657.2091954022529
+      },
+      "total_requests": 500,
+      "trace_fingerprint": "fde41806f08f85476832db1d2fdbacf3ccf11bdc00f39f982dad690299014d9e",
+      "workload": "medium"
+    }
+  ],
+  "metadata": {
+    "configuration": {
+      "cluster": {
+        "experts_per_token": 2,
+        "num_experts": 8,
+        "num_gpus": 4,
+        "queue_capacity": 64
+      },
+      "environment": {
+        "max_active_per_gpu": 1,
+        "max_kv_cache_tokens": 8192,
+        "prompt_processing_rate": 1000.0,
+        "token_generation_rate": 100.0
+      },
+      "num_gpus": 4,
+      "random_seed": 42,
+      "schedulers": [
+        "heuristic"
+      ],
+      "workload_profiles": {
+        "medium": {
+          "arrival_interval_range": [
+            0.01,
+            0.05
+          ],
+          "num_requests": 500,
+          "output_length_range": [
+            32,
+            256
+          ],
+          "priority_weights": {
+            "high": 0.2,
+            "low": 0.2,
+            "normal": 0.6
+          },
+          "prompt_length_range": [
+            32,
+            512
+          ],
+          "time_step": 0.05
+        }
+      }
+    },
+    "description": "Preliminary Stage 2 baseline scheduler results from the discrete-event simulator; not real GPU/MoE hardware measurements.",
+    "metric_definitions": {
+      "e2e_latency": "completion_time - arrival_time (completed requests only)",
+      "output_tokens_per_second": "sum(output_length of completed requests) / simulation_time",
+      "prompt_tokens_per_second": "sum(prompt_length of completed requests) / simulation_time",
+      "queue_wait": "queue_wait_time (completed requests only)",
+      "requests_per_second": "completed_requests / simulation_time, where simulation_time is env.current_time over interval [0.0, env.current_time]",
+      "ttft": "first_token_time - arrival_time (completed requests only)"
+    },
+    "simulation_only": true,
+    "trace_fingerprints": {
+      "medium": "fde41806f08f85476832db1d2fdbacf3ccf11bdc00f39f982dad690299014d9e"
+    },
+    "unavailable_metrics": {
+      "average_gpu_utilization": "The simulator exposes only instantaneous GPU fields and does not retain per-step history.",
+      "average_kv_cache_utilization": "The simulator exposes only instantaneous GPU fields and does not retain per-step history.",
+      "average_queue_length": "The simulator exposes only instantaneous queue lengths and does not retain per-step history.",
+      "historical_expert_workload": "Only an instantaneous final GPU snapshot is available.",
+      "measured_tpot": "Individual token timestamps are not recorded; TPOT is reported only as a labeled simulator-implied estimate in JSON."
+    }
+  },
+  "verification": {
+    "all_runs_completed": true,
+    "all_selected_experiments_present": true,
+    "completed_counted_exactly_once": true,
+    "expected_experiment_count": 1,
+    "identical_traces_per_profile": true,
+    "no_zero_division": true
+  }
+}

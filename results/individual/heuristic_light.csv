@@ -1,0 +1,2 @@
+scheduler,workload,total_requests,completed_requests,incomplete_requests,simulation_time,simulation_steps,average_ttft,median_ttft,average_e2e_latency,median_e2e_latency,requests_per_second,output_tokens_per_second,prompt_tokens_per_second,average_gpu_utilization,average_kv_cache_utilization,average_queue_length,average_queue_wait_time,stop_reason
+heuristic,light,100,100,0,27.56000000000151,2756,8.20618692988233,7.535811556651515,8.912086929882332,8.085811556651516,3.628447024673241,256.1320754716841,534.941944847576,,,,8.058756929882332,completed
